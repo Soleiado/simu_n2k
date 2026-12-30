@@ -171,15 +171,6 @@ Verifies little-endian encoding (position, heading), Actisense binary framing
 (two's complement checksum, length byte, DLE stuffing), fast-packet framing and
 the encode/decode round-trip.
 
-### Regenerating the screenshot
-
-```powershell
-$env:SIMU_N2K_SCREENSHOT = "assets/screenshot.png"
-cargo run --release
-```
-
-The app captures its window after ~1.2 s, writes the PNG and exits.
-
 ## License
 
 Distributed under the [MIT License](LICENSE).

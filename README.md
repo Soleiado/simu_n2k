@@ -174,15 +174,6 @@ Vérifie l'encodage little-endian (position, cap), le tramage binaire Actisense
 (checksum en complément à 2, octet de longueur, DLE stuffing) et l'aller-retour
 encodage/décodage.
 
-### Régénérer la capture d'écran
-
-```powershell
-$env:SIMU_N2K_SCREENSHOT = "assets/screenshot.png"
-cargo run --release
-```
-
-L'application capture sa fenêtre au bout de ~1,2 s, écrit le PNG puis quitte.
-
 ## Licence
 
 Distribué sous licence [MIT](LICENSE).
