@@ -1,0 +1,11 @@
+[package]
+name = "simu_n2k"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = "0.38.1"
+egui = "0.38.1"
+serialport = "4.10.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,0 +1,4 @@
+/target
+
+# Configuration de simulation générée au runtime
+simu_n2k_config.json
