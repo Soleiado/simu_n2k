@@ -7,6 +7,8 @@ It lets you configure the PGNs to send on the bus and transmit them through an
 **Actisense NGX-1** gateway (also compatible with the NGT-1), or in a local
 loopback mode to test without hardware.
 
+![NMEA 2000 simulator screenshot](assets/screenshot.png)
+
 ## Features
 
 - Native GUI (egui) to configure PGNs.
@@ -167,6 +169,15 @@ cargo test
 Verifies little-endian encoding (position, heading), Actisense binary framing
 (two's complement checksum, length byte, DLE stuffing), fast-packet framing and
 the encode/decode round-trip.
+
+### Regenerating the screenshot
+
+```powershell
+$env:SIMU_N2K_SCREENSHOT = "assets/screenshot.png"
+cargo run --release
+```
+
+The app captures its window after ~1.2 s, writes the PNG and exits.
 
 ## License
 

@@ -1,6 +1,7 @@
 //! Interface graphique et logique de simulation.
 
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
@@ -36,6 +37,14 @@ pub struct App {
     ports_refresh: Instant,
     status: String,
     sim: SimState,
+    /// Capture d'écran automatique (variable d'env. SIMU_N2K_SCREENSHOT).
+    screenshot: Option<ScreenshotJob>,
+}
+
+struct ScreenshotJob {
+    path: PathBuf,
+    requested: bool,
+    start: Instant,
 }
 
 impl App {
@@ -47,6 +56,11 @@ impl App {
             c
         });
         let selected = 0usize;
+        let screenshot = std::env::var("SIMU_N2K_SCREENSHOT").ok().map(|p| ScreenshotJob {
+            path: PathBuf::from(p),
+            requested: false,
+            start: Instant::now(),
+        });
         let mut app = Self {
             config,
             transport: None,
@@ -59,6 +73,7 @@ impl App {
             ports_refresh: Instant::now() - Duration::from_secs(2),
             status: "Déconnecté".to_string(),
             sim: SimState::new(),
+            screenshot,
         };
         app.log_info(format!(
             "Configuration : {} ({} PGN). Mode {}.",
@@ -441,9 +456,53 @@ impl App {
     }
 }
 
+impl App {
+    /// Capture d'écran automatique si `SIMU_N2K_SCREENSHOT=<chemin.png>` est défini :
+    /// attend 1,2 s (interface stabilisée), capture le framebuffer via egui, écrit le PNG
+    /// et quitte. Utile pour régénérer l'image du README sans interaction.
+    fn maybe_screenshot(&mut self, ctx: &egui::Context) {
+        let Some(job) = &mut self.screenshot else { return };
+        if job.requested {
+            return;
+        }
+        if job.start.elapsed() < Duration::from_millis(1200) {
+            // l'application ne redessine que sur événement : se réveiller pour la capture
+            ctx.request_repaint_after(Duration::from_millis(100));
+            return;
+        }
+        job.requested = true;
+        let path = job.path.clone();
+        ctx.request_screenshot(move |image| {
+            if let Err(e) = save_screenshot(&path, &image) {
+                eprintln!("Échec de la capture d'écran vers {} : {e}", path.display());
+                std::process::exit(1);
+            }
+            std::process::exit(0);
+        });
+        ctx.request_repaint();
+    }
+}
+
+/// Écrit une `ColorImage` egui en PNG.
+fn save_screenshot(path: &std::path::Path, image: &egui::ColorImage) -> Result<(), String> {
+    let [w, h] = image.resolution();
+    let mut rgba = Vec::with_capacity(w * h * 4);
+    for px in image.pixels() {
+        rgba.extend_from_slice(&px.to_array());
+    }
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+    }
+    image::save_buffer(path, &rgba, w as u32, h as u32, image::ColorType::Rgba8)
+        .map_err(|e| e.to_string())
+}
+
 impl eframe::App for App {
     /// Logique hors affichage : tourne aussi quand la fenêtre est masquée.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.maybe_screenshot(ctx);
         self.drain_events();
         self.tick_transmit();
         if self.transport.is_some() {

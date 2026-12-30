@@ -7,6 +7,8 @@ Il permet de configurer les PGN à émettre sur le bus et de les transmettre via
 passerelle **Actisense NGX-1** (également compatible NGT-1), ou en boucle locale
 pour tester sans matériel.
 
+![Capture d'écran du simulateur NMEA 2000](assets/screenshot.png)
+
 ## Fonctionnalités
 
 - Interface graphique native (egui) pour configurer les PGN.
@@ -170,6 +172,15 @@ cargo test
 Vérifie l'encodage little-endian (position, cap), le tramage binaire Actisense
 (checksum en complément à 2, octet de longueur, DLE stuffing) et l'aller-retour
 encodage/décodage.
+
+### Régénérer la capture d'écran
+
+```powershell
+$env:SIMU_N2K_SCREENSHOT = "assets/screenshot.png"
+cargo run --release
+```
+
+L'application capture sa fenêtre au bout de ~1,2 s, écrit le PNG puis quitte.
 
 ## Licence
 
