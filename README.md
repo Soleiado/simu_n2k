@@ -32,15 +32,16 @@ pour tester sans matériel.
 
 ## Compilation et lancement
 
-Prérequis : Rust 1.85+ (éditions 2024), et un compilateur C/MSVC pour la chaîne
-`wgpu` sur Windows (Visual Studio Build Tools suffisent).
+Prérequis : Rust 1.85+ (édition 2024) et, sous Windows, un compilateur C/MSVC
+(Visual Studio Build Tools).
 
 ```powershell
-cd d:\pascal\projet\simu_n2k
+git clone https://github.com/Soleiado/simu_n2k.git
+cd simu_n2k
 cargo run --release
 ```
 
-> La première compilation télécharge et compile ~430 dépendances (eframe/wgpu) :
+> La première compilation télécharge et compile les dépendances (eframe/egui) :
 > comptez quelques minutes.
 
 ## Utilisation avec l'Actisense NGX-1

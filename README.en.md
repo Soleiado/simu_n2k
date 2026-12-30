@@ -32,15 +32,16 @@ loopback mode to test without hardware.
 
 ## Build and run
 
-Prerequisites: Rust 1.85+ (edition 2024), and a C/MSVC toolchain for the `wgpu`
-backend on Windows (Visual Studio Build Tools is enough).
+Prerequisites: Rust 1.85+ (edition 2024) and, on Windows, a C/MSVC toolchain
+(Visual Studio Build Tools).
 
 ```powershell
+git clone https://github.com/Soleiado/simu_n2k.git
 cd simu_n2k
 cargo run --release
 ```
 
-> The first build downloads and compiles ~430 dependencies (eframe/wgpu):
+> The first build downloads and compiles the dependencies (eframe/egui):
 > allow a few minutes.
 
 ## Using the Actisense NGX-1
